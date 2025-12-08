@@ -116,6 +116,7 @@
         id="adTagInput"
         placeholder="Paste your Request URL here..."
       ></textarea>
+      <label for="adTagInputCompare" style="display: none">Enter your Request URL 2:</label>
       <textarea
         id="adTagInputCompare"
         placeholder="Paste second URL to compare..."
@@ -161,193 +162,214 @@
       let parsedData = {};
 
       function isValidURL(url) {
-        try {
-          const u = new URL(url);
-          return u.protocol === "http:" || u.protocol === "https:";
-        } catch {
-          return false;
-        }
+          try {
+              const u = new URL(url);
+              return u.protocol === "http:" || u.protocol === "https:";
+          } catch {
+              return false;
+          }
       }
 
       function parseQueryParams(url) {
-        const [baseUrl, queryString] = url.split("?");
-        const parsed = { uriStub: baseUrl, params: {} };
+          const baseUrl = url.split("?")[0];
+          const newURL = new URL(url);
+          const searchParams = newURL.searchParams;
+          const parsed = { uriStub: baseUrl, params: {} };
 
-        if (queryString) {
-          const params = new URLSearchParams(queryString);
-          params.forEach((value, key) => {
-            try {
-              if (
-                (key === "prev_scp" || key === "cust_params") &&
-                value.trim().startsWith("{")
-              ) {
-                parsed.params[key] = JSON.parse(value);
-              } else {
-                parsed.params[key] = value;
-              }
-            } catch {
-              parsed.params[key] = value;
-            }
-          });
-        }
-
-        return parsed;
+          if (searchParams) {
+              iter = 0
+              searchParams.forEach((value, key) => {
+                  try {
+                      if ((key === "prev_scp" || key === "cust_params")) {
+                          if (key === "prev_scp" && value.includes('|')) {
+                              const decoded = value.replace(/\|/g, '&');
+                              parsed.params[key] = new URLSearchParams(decoded);
+                          } else {
+                              parsed.params[key] = new URLSearchParams(value);
+                          }
+                      } else {
+                          parsed.params[key] = value;
+                      }
+                  } catch {
+                      parsed.params[key] = value;
+                  }
+                  iter += 1;
+              });
+          }
+          return parsed;
       }
 
       function renderNestedRows(key, obj, highlightKeys = []) {
-        const rows = [];
-        for (const subKey in obj) {
-          const val = obj[subKey];
-          const isEmpty = val === "" ? "highlight" : "";
-          const highlight = highlightKeys.includes(subKey)
-            ? "highlight"
-            : isEmpty;
-          rows.push(
-            `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${
-              val || "(empty)"
-            }</td></tr>`
-          );
-        }
-        return rows;
+          const rows = [];
+          for (const subKey in obj) {
+              const val = obj[subKey];
+              const isEmpty = val === "" ? "highlight" : "";
+              const highlight = highlightKeys.includes(subKey)
+              ? "highlight"
+              : isEmpty;
+              rows.push(
+              `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${
+                  val || "(empty)"
+              }</td></tr>`
+              );
+          }
+          return rows;
       }
 
       function displayTable(data, compareData = null) {
         const tbody = document.querySelector("#adTagTable tbody");
         const thead = document.querySelector("#adTagTable thead");
         tbody.innerHTML = "";
-        thead.innerHTML = compareData
-          ? "<tr><th>Key</th><th>Sub-Key</th><th>Value 1</th><th>Value 2</th></tr>"
-          : "<tr><th>Key</th><th>Sub-Key</th><th>Value</th></tr>";
+        thead.innerHTML = compareData ? "<tr><th>Key</th><th>Sub-Key</th><th>URL 1 Value</th><th>URL 2 Value</th></tr>" : "<tr><th>Key</th><th>Sub-Key</th><th>Value</th></tr>";
 
         if (compareData) {
-          const isSameURL =
-            JSON.stringify(data) === JSON.stringify(compareData);
+          const isSameURL = JSON.stringify(data) === JSON.stringify(compareData);
 
           tbody.innerHTML += `<tr><td>URI-STUB</td><td></td><td>${data.uriStub}</td><td>${compareData.uriStub}</td></tr>`;
+
           const allKeys = new Set([
-            ...Object.keys(data.params),
-            ...Object.keys(compareData.params),
+              ...Object.keys(data.params),
+              ...Object.keys(compareData.params),
           ]);
+
           allKeys.forEach((key) => {
             const val1 = data.params[key];
             const val2 = compareData.params[key];
 
-            if (typeof val1 === "object" || typeof val2 === "object") {
-              const allSubKeys = new Set([
-                ...Object.keys(val1 || {}),
-                ...Object.keys(val2 || {}),
-              ]);
-              allSubKeys.forEach((subKey) => {
-                const subVal1 = val1?.[subKey] ?? "";
-                const subVal2 = val2?.[subKey] ?? "";
-                const highlight =
-                  !isSameURL && subVal1 !== subVal2 ? "highlight" : "";
-                tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${subVal1}</td><td class="${highlight}">${subVal2}</td></tr>`;
-              });
-            } else if (typeof val1 === "string" && val1.includes("=")) {
-              // Parse nested string properties into key-value pairs
-              const nestedParams1 = new URLSearchParams(val1);
-              const nestedParams2 = val2 ? new URLSearchParams(val2) : null;
-              nestedParams1.forEach((nestedVal1, nestedKey) => {
-                const nestedVal2 = nestedParams2?.get(nestedKey) ?? "";
-                const highlight =
-                  !isSameURL && nestedVal1 !== nestedVal2 ? "highlight" : "";
-                tbody.innerHTML += `<tr><td>${key}</td><td>${nestedKey}</td><td class="${highlight}">${nestedVal1}</td><td class="${highlight}">${nestedVal2}</td></tr>`;
-              });
+            // Helper to get all subkeys from both sides
+            function getAllSubKeys(obj1, obj2) {
+                const keys1 = obj1 instanceof URLSearchParams ? Array.from(obj1.keys()) : Object.keys(obj1 || {});
+                const keys2 = obj2 instanceof URLSearchParams ? Array.from(obj2.keys()) : Object.keys(obj2 || {});
+                return Array.from(new Set([...keys1, ...keys2]));
+            }
+
+            if (val1 instanceof URLSearchParams || val2 instanceof URLSearchParams) {
+                const allSubKeys = getAllSubKeys(val1, val2);
+                allSubKeys.forEach((subKey) => {
+                    const subVal1 = val1 instanceof URLSearchParams ? val1.get(subKey) ?? "" : val1?.[subKey] ?? "";
+                    const subVal2 = val2 instanceof URLSearchParams ? val2.get(subKey) ?? "" : val2?.[subKey] ?? "";
+                    const highlight = !isSameURL && subVal1 !== subVal2 ? "highlight" : "";
+                    tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${subVal1}</td><td class="${highlight}">${subVal2}</td></tr>`;
+                });
+            } else if (typeof val1 === "object" || typeof val2 === "object") {
+                const allSubKeys = getAllSubKeys(val1, val2);
+                allSubKeys.forEach((subKey) => {
+                    const subVal1 = val1?.[subKey] ?? "";
+                    const subVal2 = val2?.[subKey] ?? "";
+                    const highlight = !isSameURL && subVal1 !== subVal2 ? "highlight" : "";
+                    tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${subVal1}</td><td class="${highlight}">${subVal2}</td></tr>`;
+                });
+            } else if (
+                ((typeof val1 === "string" && val1.includes("=")) ||
+                (typeof val2 === "string" && val2?.includes("="))) && !['cookie', 'gpic', 'eo_id_str'].includes(key)
+            ) {
+                // Parse nested string properties into key-value pairs
+                const nestedParams1 = val1 ? new URLSearchParams(val1) : new URLSearchParams();
+                const nestedParams2 = val2 ? new URLSearchParams(val2) : new URLSearchParams();
+                const allSubKeys = new Set([
+                    ...Array.from(nestedParams1.keys()),
+                    ...Array.from(nestedParams2.keys()),
+                ]);
+                allSubKeys.forEach((nestedKey) => {
+                    const nestedVal1 = nestedParams1.get(nestedKey) ?? "";
+                    const nestedVal2 = nestedParams2.get(nestedKey) ?? "";
+                    const highlight = !isSameURL && nestedVal1 !== nestedVal2 ? "highlight" : "";
+                    tbody.innerHTML += `<tr><td>${key}</td><td>${nestedKey}</td><td class="${highlight}">${nestedVal1}</td><td class="${highlight}">${nestedVal2}</td></tr>`;
+                });
             } else {
-              const highlight = !isSameURL && val1 !== val2 ? "highlight" : "";
-              tbody.innerHTML += `<tr><td>${key}</td><td></td><td class="${highlight}">${
-                val1 ?? ""
-              }</td><td class="${highlight}">${val2 ?? ""}</td></tr>`;
+                const highlight = !isSameURL && val1 !== val2 ? "highlight" : "";
+                tbody.innerHTML += `<tr><td>${key}</td><td></td><td class="${highlight}">${val1 ?? ""}</td><td class="${highlight}">${val2 ?? ""}</td></tr>`;
             }
           });
         } else {
           tbody.innerHTML += `<tr><td>URI-STUB</td><td></td><td>${data.uriStub}</td></tr>`;
           for (const key in data.params) {
-            const value = data.params[key];
-            if (typeof value === "object" && !Array.isArray(value)) {
-              Object.keys(value).forEach((subKey) => {
-                const subValue = value[subKey];
-                const isEmpty = !subValue ? "highlight" : "";
-                tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${
-                  subValue || "(empty)"
-                }</td></tr>`;
-              });
-            } else if (typeof value === "string" && value.includes("=")) {
-              // Parse nested string properties into key-value pairs
-              const nestedParams = new URLSearchParams(value);
-              nestedParams.forEach((nestedVal, nestedKey) => {
-                const isEmpty = !nestedVal ? "highlight" : "";
-                tbody.innerHTML += `<tr><td>${key}</td><td>${nestedKey}</td><td class="${isEmpty}">${
-                  nestedVal || "(empty)"
-                }</td></tr>`;
-              });
-            } else {
-              const isEmpty = !value ? "highlight" : "";
-              tbody.innerHTML += `<tr><td>${key}</td><td></td><td class="${isEmpty}">${
-                value || "(empty)"
-              }</td></tr>`;
-            }
+              const value = data.params[key];
+              if (value instanceof URLSearchParams) {
+                // Handle URLSearchParams: iterate with .forEach
+                value.forEach((subValue, subKey) => {
+                    const isEmpty = !subValue ? "highlight" : "";
+                    tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${subValue || "(empty)"}</td></tr>`;
+                });
+              } else if (typeof value === "object" && !Array.isArray(value)) {
+                Object.keys(value).forEach((subKey) => {
+                    const subValue = value[subKey];
+                    const isEmpty = !subValue ? "highlight" : "";
+                    tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${subValue || "(empty)"}</td></tr>`;
+                });
+              } else if (typeof value === "string" && value.includes("=") && !['cookie', 'gpic', 'eo_id_str'].includes(key)) {
+                // Parse nested string properties into key-value pairs
+                const nestedParams = new URLSearchParams(value);
+                nestedParams.forEach((nestedVal, nestedKey) => {
+                    const isEmpty = !nestedVal ? "highlight" : "";
+                    tbody.innerHTML += `<tr><td>${key}</td><td>${nestedKey}</td><td class="${isEmpty}">${nestedVal || "(empty)"}</td></tr>`;
+                });
+              } else {
+                const isEmpty = !value ? "highlight" : "";
+                tbody.innerHTML += `<tr><td>${key}</td><td></td><td class="${isEmpty}">${value || "(empty)"}</td></tr>`;
+              }
           }
         }
 
         document.getElementById("parsedDataContainer").style.display = "block";
         document.getElementById("adTagTable").style.display = "table";
-        document.getElementById("copyParsedDataBtn").style.display =
-          "inline-block";
+        document.getElementById("copyParsedDataBtn").style.display ="inline-block";
       }
 
       function parseAdTag() {
-        const input = document.getElementById("adTagInput").value.trim();
-        if (!input || !isValidURL(input)) {
-          alert("Please enter a valid Request URL.");
-          return;
-        }
-        parsedData = parseQueryParams(input);
-        displayTable(parsedData);
+          const input = document.getElementById("adTagInput").value.trim();
+          if (!input || !isValidURL(input)) {
+              alert("Please enter a valid Request URL.");
+              return;
+          }
+          parsedData = parseQueryParams(input);
+          displayTable(parsedData);
       }
 
       function handleCompareClick() {
         const compareBox = document.getElementById("adTagInputCompare");
         const compareBtn = document.getElementById("compareBtn");
         const parseBtn = document.getElementById("parseBtn");
+        const firstLabel = document.querySelector('label[for="adTagInput"]');
+        const secondLabel = document.querySelector('label[for="adTagInputCompare"]');
 
         if (compareBox.style.display === "none") {
-          // Hide Parse URL button and show the second input field
-          compareBox.style.display = "block";
-          compareBtn.textContent = "Compare URLs";
-          parseBtn.style.display = "none";
+            // Hide Parse URL button and show the second input field
+            compareBox.style.display = "block";
+            compareBtn.textContent = "Compare URLs";
+            parseBtn.style.display = "none";
+            secondLabel.style.display = "block";
+            firstLabel.textContent = "Enter your Request URL 1:";
         } else {
-          // Perform the comparison and display the results
-          const input1 = document.getElementById("adTagInput").value.trim();
-          const input2 = document
-            .getElementById("adTagInputCompare")
-            .value.trim();
+            // Perform the comparison and display the results
+            const input1 = document.getElementById("adTagInput").value.trim();
+            const input2 = document.getElementById("adTagInputCompare").value.trim();
 
-          if (!isValidURL(input1) || !isValidURL(input2)) {
-            alert("Both fields must contain valid URLs to compare.");
-            return;
+            if (!isValidURL(input1) || !isValidURL(input2)) {
+                alert("Both fields must contain valid URLs to compare.");
+                return;
+            }
+
+            const data1 = parseQueryParams(input1);
+            const data2 = parseQueryParams(input2);
+            parsedData = { comparison: [data1, data2] };
+            displayTable(data1, data2);
           }
-
-          const data1 = parseQueryParams(input1);
-          const data2 = parseQueryParams(input2);
-          parsedData = { comparison: [data1, data2] };
-          displayTable(data1, data2);
-        }
       }
 
       function clearFields() {
         document.getElementById("adTagInput").value = "";
         document.getElementById("adTagInputCompare").value = "";
         document.getElementById("adTagInputCompare").style.display = "none";
-        document.getElementById("compareBtn").textContent =
-          "Add to Compare URL"; // Reset button text
+        document.getElementById("compareBtn").textContent ="Add to Compare URL"; // Reset button text
         document.getElementById("parseBtn").style.display = "inline-block"; // Show Parse URL button
         document.querySelector("#adTagTable tbody").innerHTML = "";
         document.querySelector("#adTagTable thead").innerHTML = "";
         document.getElementById("parsedDataContainer").style.display = "none";
         document.getElementById("copyParsedDataBtn").style.display = "none";
         document.getElementById("notification").style.display = "none";
+        document.querySelector('label[for="adTagInputCompare"]').style.display = "none";
+        document.querySelector('label[for="adTagInput"]').textContent = "Enter your Request URL:";
       }
 
       function copyParsedData() {
@@ -358,11 +380,11 @@
         window.getSelection().addRange(range);
 
         try {
-          document.execCommand("copy");
-          window.getSelection().removeAllRanges();
-          showNotification();
+            document.execCommand("copy");
+            window.getSelection().removeAllRanges();
+            showNotification();
         } catch {
-          alert("Failed to copy the result.");
+            alert("Failed to copy the result.");
         }
       }
 
@@ -370,7 +392,7 @@
         const notification = document.getElementById("notification");
         notification.style.display = "block";
         setTimeout(() => {
-          notification.style.display = "none";
+            notification.style.display = "none";
         }, 2000);
       }
     </script>
