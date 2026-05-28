@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -204,6 +204,186 @@
         height: 16px;
         accent-color: var(--table-header-bg);
       }
+      .validate-btn {
+        background-color: #6f42c1;
+        color: #ffffff;
+      }
+      body.dark-mode .validate-btn {
+        background-color: #ae81ff;
+        color: #272822;
+      }
+      .brand-selector {
+        display: none;
+        margin-top: 10px;
+        padding: 8px 10px;
+        border: 1px solid var(--input-border);
+        border-radius: 6px;
+        background-color: var(--input-bg);
+      }
+      .brand-selector label {
+        font-size: 14px;
+        margin-right: 8px;
+      }
+      .brand-selector select {
+        padding: 6px 10px;
+        border: 1px solid var(--input-border);
+        border-radius: 4px;
+        background-color: var(--input-bg);
+        color: var(--text-color);
+        font-size: 14px;
+        font-family: inherit;
+      }
+      .brand-detected {
+        display: inline-block;
+        margin-left: 10px;
+        font-size: 13px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background-color: var(--notification-bg);
+        color: var(--notification-text);
+      }
+      .brand-override-btn {
+        margin-left: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        border: 1px solid #007bff;
+        border-radius: 4px;
+        background-color: transparent;
+        color: #007bff;
+        cursor: pointer;
+        vertical-align: middle;
+      }
+      .brand-override-btn:hover {
+        background-color: #007bff;
+        color: #fff;
+      }
+      .validation-results {
+        display: none;
+        margin-top: 20px;
+        border: 1px solid var(--input-border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .validation-results h3 {
+        margin: 0;
+        padding: 10px 14px;
+        background-color: var(--table-header-bg);
+        color: var(--table-header-text);
+        font-size: 15px;
+      }
+      .validation-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--table-border);
+        gap: 10px;
+      }
+      .validation-item:last-child {
+        border-bottom: none;
+      }
+      .validation-status {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+        margin-top: 2px;
+      }
+      .validation-status.pass {
+        background-color: #28a745;
+        color: #fff;
+      }
+      .validation-status.fail {
+        background-color: #dc3545;
+        color: #fff;
+      }
+      .validation-status.warn {
+        background-color: #ffc107;
+        color: #000;
+      }
+      .validation-status.info {
+        background-color: #17a2b8;
+        color: #fff;
+      }
+      .validation-status.error {
+        background-color: #6c757d;
+        color: #fff;
+      }
+      .validation-detail {
+        flex: 1;
+      }
+      .validation-rule {
+        font-weight: bold;
+        font-size: 13px;
+      }
+      .validation-message {
+        font-size: 12px;
+        opacity: 0.85;
+        margin-top: 2px;
+      }
+      .validation-summary {
+        display: flex;
+        gap: 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--table-border);
+        font-size: 13px;
+        background-color: var(--input-bg);
+      }
+      .validation-summary span {
+        padding: 2px 8px;
+        border-radius: 3px;
+      }
+      .summary-pass {
+        background-color: #d4edda;
+        color: #155724;
+      }
+      .summary-fail {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+      .summary-warn {
+        background-color: #fff3cd;
+        color: #856404;
+      }
+      .summary-info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+      }
+      body.dark-mode .summary-pass {
+        background-color: #1e4620;
+        color: #a6e22e;
+      }
+      body.dark-mode .summary-fail {
+        background-color: #4a1c24;
+        color: #f92672;
+      }
+      body.dark-mode .summary-warn {
+        background-color: #4a3f10;
+        color: #fd971f;
+      }
+      body.dark-mode .summary-info {
+        background-color: #0c3c46;
+        color: #66d9ef;
+      }
+      .compare-validation {
+        display: flex;
+        gap: 20px;
+      }
+      .compare-validation > div {
+        flex: 1;
+      }
+      .copy-validation-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: inherit;
+      }
     </style>
   </head>
   <body>
@@ -222,7 +402,9 @@
         id="adTagInput"
         placeholder="Paste your Request URL here..."
       ></textarea>
-      <label for="adTagInputCompare" style="display: none">Enter your Request URL 2:</label>
+      <label for="adTagInputCompare" style="display: none"
+        >Enter your Request URL 2:</label
+      >
       <textarea
         id="adTagInputCompare"
         placeholder="Paste second URL to compare..."
@@ -231,7 +413,13 @@
       <p>Example: https://example.com?param1=value1&param2=value2</p>
 
       <div class="button-group">
-        <button class="parse-btn" id="parseBtn" onclick="parseAdTag()" aria-keyshortcuts="Control+Alt+P Control+Alt+Shift+P Meta+Shift+P Alt+Shift+P" title="Shortcut: ⌘+Shift+P (Mac) or ⌥/Alt+Shift+P">
+        <button
+          class="parse-btn"
+          id="parseBtn"
+          onclick="parseAdTag()"
+          aria-keyshortcuts="Control+Alt+P Control+Alt+Shift+P Meta+Shift+P Alt+Shift+P"
+          title="Shortcut: ⌘+Shift+P (Mac) or ⌥/Alt+Shift+P"
+        >
           Parse URL
         </button>
         <button
@@ -243,7 +431,15 @@
         >
           Add to Compare URL
         </button>
-        <button class="clear-btn" id="clearBtn" onclick="clearFields()" aria-keyshortcuts="Control+Alt+L Control+Alt+Shift+L Meta+Shift+L Alt+Shift+L" title="Shortcut: ⌘+Shift+L (Mac) or ⌥/Alt+Shift+L">Clear</button>
+        <button
+          class="clear-btn"
+          id="clearBtn"
+          onclick="clearFields()"
+          aria-keyshortcuts="Control+Alt+L Control+Alt+Shift+L Meta+Shift+L Alt+Shift+L"
+          title="Shortcut: ⌘+Shift+L (Mac) or ⌥/Alt+Shift+L"
+        >
+          Clear
+        </button>
         <button
           class="copy-btn"
           id="copyParsedDataBtn"
@@ -254,11 +450,56 @@
         >
           Copy Parsed Data
         </button>
+        <button
+          class="validate-btn"
+          id="validateBtn"
+          onclick="handleValidateClick()"
+          aria-keyshortcuts="Control+Alt+V Control+Alt+Shift+V Meta+Shift+V Alt+Shift+V"
+          title="Shortcut: ⌘+Shift+V (Mac) or ⌥/Alt+Shift+V"
+          style="display: none"
+        >
+          Validate GAM Request
+        </button>
       </div>
+
+      <div class="brand-selector" id="brandSelector">
+        <label for="brandSelect">Brand:</label>
+        <select id="brandSelect" onchange="onBrandSelected()"></select>
+        <span
+          class="brand-detected"
+          id="brandDetected"
+          style="display: none"
+        ></span>
+        <button
+          class="brand-override-btn"
+          id="brandOverrideBtn"
+          onclick="enableManualBrandSelect()"
+          style="display: none"
+          title="Override auto-detected brand"
+        >
+          ✎ Change
+        </button>
+      </div>
+
+      <div class="validation-results" id="validationResults"></div>
+      <button
+        class="copy-btn copy-validation-btn"
+        id="copyValidationBtn"
+        onclick="copyValidationResult()"
+        style="display: none; margin-top: 10px"
+      >
+        Copy Validation Result
+      </button>
 
       <div class="compare-options" id="compareOptions">
         <label for="showOnlyDifferencesToggle">
-          <input type="checkbox" id="showOnlyDifferencesToggle" aria-keyshortcuts="Control+Alt+D Control+Alt+Shift+D Meta+Shift+D Alt+Shift+D" title="Shortcut: ⌘+Shift+D (Mac) or ⌥/Alt+Shift+D" /> Show differences only
+          <input
+            type="checkbox"
+            id="showOnlyDifferencesToggle"
+            aria-keyshortcuts="Control+Alt+D Control+Alt+Shift+D Meta+Shift+D Alt+Shift+D"
+            title="Shortcut: ⌘+Shift+D (Mac) or ⌥/Alt+Shift+D"
+          />
+          Show differences only
         </label>
       </div>
 
@@ -274,6 +515,8 @@
       Result copied successfully!
     </div>
 
+    <script src="js/brands.js"></script>
+    <script src="js/validator.js"></script>
     <script>
       let parsedData = {};
       let comparisonData = null;
@@ -306,71 +549,76 @@
       })();
 
       function isValidURL(url) {
-          try {
-              const u = new URL(url);
-              return u.protocol === "http:" || u.protocol === "https:";
-          } catch {
-              return false;
-          }
+        try {
+          const u = new URL(url);
+          return u.protocol === "http:" || u.protocol === "https:";
+        } catch {
+          return false;
+        }
       }
 
       function parseQueryParams(url) {
-          const baseUrl = url.split("?")[0];
-          const newURL = new URL(url);
-          const searchParams = newURL.searchParams;
-          const parsed = { uriStub: baseUrl, params: {} };
+        const baseUrl = url.split("?")[0];
+        const newURL = new URL(url);
+        const searchParams = newURL.searchParams;
+        const parsed = { uriStub: baseUrl, params: {} };
 
-          if (searchParams) {
-              iter = 0
-              searchParams.forEach((value, key) => {
-                  try {
-                      if ((key === "prev_scp" || key === "cust_params")) {
-                          if (key === "prev_scp" && value.includes('|')) {
-                              const decoded = value.replace(/\|/g, '&');
-                              parsed.params[key] = new URLSearchParams(decoded);
-                          } else {
-                              parsed.params[key] = new URLSearchParams(value);
-                          }
-                      } else {
-                          parsed.params[key] = value;
-                      }
-                  } catch {
-                      parsed.params[key] = value;
-                  }
-                  iter += 1;
-              });
-          }
-          return parsed;
+        if (searchParams) {
+          iter = 0;
+          searchParams.forEach((value, key) => {
+            try {
+              if (key === "prev_scp" || key === "cust_params") {
+                if (key === "prev_scp" && value.includes("|")) {
+                  const decoded = value.replace(/\|/g, "&");
+                  parsed.params[key] = new URLSearchParams(decoded);
+                } else {
+                  parsed.params[key] = new URLSearchParams(value);
+                }
+              } else {
+                parsed.params[key] = value;
+              }
+            } catch {
+              parsed.params[key] = value;
+            }
+            iter += 1;
+          });
+        }
+        return parsed;
       }
 
       function renderNestedRows(key, obj, highlightKeys = []) {
-          const rows = [];
-          for (const subKey in obj) {
-              const val = obj[subKey];
-              const isEmpty = val === "" ? "highlight" : "";
-              const highlight = highlightKeys.includes(subKey)
-              ? "highlight"
-              : isEmpty;
-              rows.push(
-              `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${
-                  val || "(empty)"
-              }</td></tr>`
-              );
-          }
-          return rows;
+        const rows = [];
+        for (const subKey in obj) {
+          const val = obj[subKey];
+          const isEmpty = val === "" ? "highlight" : "";
+          const highlight = highlightKeys.includes(subKey)
+            ? "highlight"
+            : isEmpty;
+          rows.push(
+            `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${
+              val || "(empty)"
+            }</td></tr>`,
+          );
+        }
+        return rows;
       }
 
       function displayTable(data, compareData = null) {
         const tbody = document.querySelector("#adTagTable tbody");
         const thead = document.querySelector("#adTagTable thead");
-        const showOnlyDifferences = document.getElementById("showOnlyDifferencesToggle").checked;
+        const showOnlyDifferences = document.getElementById(
+          "showOnlyDifferencesToggle",
+        ).checked;
         tbody.innerHTML = "";
-        thead.innerHTML = compareData ? "<tr><th>Key</th><th>Sub-Key</th><th>URL 1 Value</th><th>URL 2 Value</th></tr>" : "<tr><th>Key</th><th>Sub-Key</th><th>Value</th></tr>";
+        thead.innerHTML = compareData
+          ? "<tr><th>Key</th><th>Sub-Key</th><th>URL 1 Value</th><th>URL 2 Value</th></tr>"
+          : "<tr><th>Key</th><th>Sub-Key</th><th>Value</th></tr>";
 
         if (compareData) {
           comparisonData = [data, compareData];
           document.getElementById("compareOptions").style.display = "block";
-          const isSameURL = JSON.stringify(data) === JSON.stringify(compareData);
+          const isSameURL =
+            JSON.stringify(data) === JSON.stringify(compareData);
 
           function appendCompareRow(key, subKey, value1, value2, isDifferent) {
             if (showOnlyDifferences && !isDifferent) {
@@ -380,11 +628,17 @@
             tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${highlight}">${value1}</td><td class="${highlight}">${value2}</td></tr>`;
           }
 
-          appendCompareRow("URI-STUB", "", data.uriStub, compareData.uriStub, !isSameURL && data.uriStub !== compareData.uriStub);
+          appendCompareRow(
+            "URI-STUB",
+            "",
+            data.uriStub,
+            compareData.uriStub,
+            !isSameURL && data.uriStub !== compareData.uriStub,
+          );
 
           const allKeys = new Set([
-              ...Object.keys(data.params),
-              ...Object.keys(compareData.params),
+            ...Object.keys(data.params),
+            ...Object.keys(compareData.params),
           ]);
 
           allKeys.forEach((key) => {
@@ -393,47 +647,73 @@
 
             // Helper to get all subkeys from both sides
             function getAllSubKeys(obj1, obj2) {
-                const keys1 = obj1 instanceof URLSearchParams ? Array.from(obj1.keys()) : Object.keys(obj1 || {});
-                const keys2 = obj2 instanceof URLSearchParams ? Array.from(obj2.keys()) : Object.keys(obj2 || {});
-                return Array.from(new Set([...keys1, ...keys2]));
+              const keys1 =
+                obj1 instanceof URLSearchParams
+                  ? Array.from(obj1.keys())
+                  : Object.keys(obj1 || {});
+              const keys2 =
+                obj2 instanceof URLSearchParams
+                  ? Array.from(obj2.keys())
+                  : Object.keys(obj2 || {});
+              return Array.from(new Set([...keys1, ...keys2]));
             }
 
-            if (val1 instanceof URLSearchParams || val2 instanceof URLSearchParams) {
-                const allSubKeys = getAllSubKeys(val1, val2);
-                allSubKeys.forEach((subKey) => {
-                    const subVal1 = val1 instanceof URLSearchParams ? val1.get(subKey) ?? "" : val1?.[subKey] ?? "";
-                    const subVal2 = val2 instanceof URLSearchParams ? val2.get(subKey) ?? "" : val2?.[subKey] ?? "";
-                  const isDifferent = !isSameURL && subVal1 !== subVal2;
-                  appendCompareRow(key, subKey, subVal1, subVal2, isDifferent);
-                });
-            } else if (typeof val1 === "object" || typeof val2 === "object") {
-                const allSubKeys = getAllSubKeys(val1, val2);
-                allSubKeys.forEach((subKey) => {
-                    const subVal1 = val1?.[subKey] ?? "";
-                    const subVal2 = val2?.[subKey] ?? "";
-                  const isDifferent = !isSameURL && subVal1 !== subVal2;
-                  appendCompareRow(key, subKey, subVal1, subVal2, isDifferent);
-                });
-            } else if (
-                ((typeof val1 === "string" && val1.includes("=")) ||
-                (typeof val2 === "string" && val2?.includes("="))) && !['cookie', 'gpic', 'eo_id_str'].includes(key)
+            if (
+              val1 instanceof URLSearchParams ||
+              val2 instanceof URLSearchParams
             ) {
-                // Parse nested string properties into key-value pairs
-                const nestedParams1 = val1 ? new URLSearchParams(val1) : new URLSearchParams();
-                const nestedParams2 = val2 ? new URLSearchParams(val2) : new URLSearchParams();
-                const allSubKeys = new Set([
-                    ...Array.from(nestedParams1.keys()),
-                    ...Array.from(nestedParams2.keys()),
-                ]);
-                allSubKeys.forEach((nestedKey) => {
-                    const nestedVal1 = nestedParams1.get(nestedKey) ?? "";
-                    const nestedVal2 = nestedParams2.get(nestedKey) ?? "";
-                    const isDifferent = !isSameURL && nestedVal1 !== nestedVal2;
-                    appendCompareRow(key, nestedKey, nestedVal1, nestedVal2, isDifferent);
-                });
+              const allSubKeys = getAllSubKeys(val1, val2);
+              allSubKeys.forEach((subKey) => {
+                const subVal1 =
+                  val1 instanceof URLSearchParams
+                    ? (val1.get(subKey) ?? "")
+                    : (val1?.[subKey] ?? "");
+                const subVal2 =
+                  val2 instanceof URLSearchParams
+                    ? (val2.get(subKey) ?? "")
+                    : (val2?.[subKey] ?? "");
+                const isDifferent = !isSameURL && subVal1 !== subVal2;
+                appendCompareRow(key, subKey, subVal1, subVal2, isDifferent);
+              });
+            } else if (typeof val1 === "object" || typeof val2 === "object") {
+              const allSubKeys = getAllSubKeys(val1, val2);
+              allSubKeys.forEach((subKey) => {
+                const subVal1 = val1?.[subKey] ?? "";
+                const subVal2 = val2?.[subKey] ?? "";
+                const isDifferent = !isSameURL && subVal1 !== subVal2;
+                appendCompareRow(key, subKey, subVal1, subVal2, isDifferent);
+              });
+            } else if (
+              ((typeof val1 === "string" && val1.includes("=")) ||
+                (typeof val2 === "string" && val2?.includes("="))) &&
+              !["cookie", "gpic", "eo_id_str"].includes(key)
+            ) {
+              // Parse nested string properties into key-value pairs
+              const nestedParams1 = val1
+                ? new URLSearchParams(val1)
+                : new URLSearchParams();
+              const nestedParams2 = val2
+                ? new URLSearchParams(val2)
+                : new URLSearchParams();
+              const allSubKeys = new Set([
+                ...Array.from(nestedParams1.keys()),
+                ...Array.from(nestedParams2.keys()),
+              ]);
+              allSubKeys.forEach((nestedKey) => {
+                const nestedVal1 = nestedParams1.get(nestedKey) ?? "";
+                const nestedVal2 = nestedParams2.get(nestedKey) ?? "";
+                const isDifferent = !isSameURL && nestedVal1 !== nestedVal2;
+                appendCompareRow(
+                  key,
+                  nestedKey,
+                  nestedVal1,
+                  nestedVal2,
+                  isDifferent,
+                );
+              });
             } else {
-                const isDifferent = !isSameURL && val1 !== val2;
-                appendCompareRow(key, "", val1 ?? "", val2 ?? "", isDifferent);
+              const isDifferent = !isSameURL && val1 !== val2;
+              appendCompareRow(key, "", val1 ?? "", val2 ?? "", isDifferent);
             }
           });
         } else {
@@ -442,48 +722,57 @@
           document.getElementById("showOnlyDifferencesToggle").checked = false;
           tbody.innerHTML += `<tr><td>URI-STUB</td><td></td><td>${data.uriStub}</td></tr>`;
           for (const key in data.params) {
-              const value = data.params[key];
-              if (value instanceof URLSearchParams) {
-                // Handle URLSearchParams: iterate with .forEach
-                value.forEach((subValue, subKey) => {
-                    const isEmpty = !subValue ? "highlight" : "";
-                    tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${subValue || "(empty)"}</td></tr>`;
-                });
-              } else if (typeof value === "object" && !Array.isArray(value)) {
-                Object.keys(value).forEach((subKey) => {
-                    const subValue = value[subKey];
-                    const isEmpty = !subValue ? "highlight" : "";
-                    tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${subValue || "(empty)"}</td></tr>`;
-                });
-              } else if (typeof value === "string" && value.includes("=") && !['cookie', 'gpic', 'eo_id_str'].includes(key)) {
-                // Parse nested string properties into key-value pairs
-                const nestedParams = new URLSearchParams(value);
-                nestedParams.forEach((nestedVal, nestedKey) => {
-                    const isEmpty = !nestedVal ? "highlight" : "";
-                    tbody.innerHTML += `<tr><td>${key}</td><td>${nestedKey}</td><td class="${isEmpty}">${nestedVal || "(empty)"}</td></tr>`;
-                });
-              } else {
-                const isEmpty = !value ? "highlight" : "";
-                tbody.innerHTML += `<tr><td>${key}</td><td></td><td class="${isEmpty}">${value || "(empty)"}</td></tr>`;
-              }
+            const value = data.params[key];
+            if (value instanceof URLSearchParams) {
+              // Handle URLSearchParams: iterate with .forEach
+              value.forEach((subValue, subKey) => {
+                const isEmpty = !subValue ? "highlight" : "";
+                tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${subValue || "(empty)"}</td></tr>`;
+              });
+            } else if (typeof value === "object" && !Array.isArray(value)) {
+              Object.keys(value).forEach((subKey) => {
+                const subValue = value[subKey];
+                const isEmpty = !subValue ? "highlight" : "";
+                tbody.innerHTML += `<tr><td>${key}</td><td>${subKey}</td><td class="${isEmpty}">${subValue || "(empty)"}</td></tr>`;
+              });
+            } else if (
+              typeof value === "string" &&
+              value.includes("=") &&
+              !["cookie", "gpic", "eo_id_str"].includes(key)
+            ) {
+              // Parse nested string properties into key-value pairs
+              const nestedParams = new URLSearchParams(value);
+              nestedParams.forEach((nestedVal, nestedKey) => {
+                const isEmpty = !nestedVal ? "highlight" : "";
+                tbody.innerHTML += `<tr><td>${key}</td><td>${nestedKey}</td><td class="${isEmpty}">${nestedVal || "(empty)"}</td></tr>`;
+              });
+            } else {
+              const isEmpty = !value ? "highlight" : "";
+              tbody.innerHTML += `<tr><td>${key}</td><td></td><td class="${isEmpty}">${value || "(empty)"}</td></tr>`;
+            }
           }
         }
 
         document.getElementById("parsedDataContainer").style.display = "block";
         document.getElementById("adTagTable").style.display = "table";
-        document.getElementById("copyParsedDataBtn").style.display ="inline-block";
+        document.getElementById("copyParsedDataBtn").style.display =
+          "inline-block";
+        document.getElementById("validateBtn").style.display = "inline-block";
       }
 
-      document.getElementById("showOnlyDifferencesToggle").addEventListener("change", () => {
-        if (comparisonData) {
-          displayTable(comparisonData[0], comparisonData[1]);
-        }
-      });
+      document
+        .getElementById("showOnlyDifferencesToggle")
+        .addEventListener("change", () => {
+          if (comparisonData) {
+            displayTable(comparisonData[0], comparisonData[1]);
+          }
+        });
 
       const userAgent = navigator.userAgent;
       const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
       const isWindows = /Win/.test(navigator.platform);
-      const isChrome = /Chrome|CriOS/.test(userAgent) && !/Edg|OPR/.test(userAgent);
+      const isChrome =
+        /Chrome|CriOS/.test(userAgent) && !/Edg|OPR/.test(userAgent);
       let shortcutMode = "metaAltShift";
       if (isMac && isChrome) {
         shortcutMode = "ctrlAlt";
@@ -499,15 +788,32 @@
       }
 
       document.getElementById("shortcutHint").textContent =
-        `Shortcuts: Use ${shortcutPrefix} with P Parse · R Compare · L Clear · C Copy · T Theme · D Differences`;
+        `Shortcuts: Use ${shortcutPrefix} with P Parse · R Compare · L Clear · C Copy · V Validate · T Theme · D Differences`;
 
-      document.getElementById("themeToggleBtn").setAttribute("aria-keyshortcuts", "Control+Alt+T Control+Alt+Shift+T Meta+Shift+T Alt+Shift+T");
-      document.getElementById("themeToggleBtn").setAttribute("title", `Shortcut: ${shortcutPrefix}+T`);
-      document.getElementById("parseBtn").setAttribute("title", `Shortcut: ${shortcutPrefix}+P`);
-      document.getElementById("compareBtn").setAttribute("title", `Shortcut: ${shortcutPrefix}+R`);
-      document.getElementById("clearBtn").setAttribute("title", `Shortcut: ${shortcutPrefix}+L`);
-      document.getElementById("copyParsedDataBtn").setAttribute("title", `Shortcut: ${shortcutPrefix}+C`);
-      document.getElementById("showOnlyDifferencesToggle").setAttribute("title", `Shortcut: ${shortcutPrefix}+D`);
+      document
+        .getElementById("themeToggleBtn")
+        .setAttribute(
+          "aria-keyshortcuts",
+          "Control+Alt+T Control+Alt+Shift+T Meta+Shift+T Alt+Shift+T",
+        );
+      document
+        .getElementById("themeToggleBtn")
+        .setAttribute("title", `Shortcut: ${shortcutPrefix}+T`);
+      document
+        .getElementById("parseBtn")
+        .setAttribute("title", `Shortcut: ${shortcutPrefix}+P`);
+      document
+        .getElementById("compareBtn")
+        .setAttribute("title", `Shortcut: ${shortcutPrefix}+R`);
+      document
+        .getElementById("clearBtn")
+        .setAttribute("title", `Shortcut: ${shortcutPrefix}+L`);
+      document
+        .getElementById("copyParsedDataBtn")
+        .setAttribute("title", `Shortcut: ${shortcutPrefix}+C`);
+      document
+        .getElementById("showOnlyDifferencesToggle")
+        .setAttribute("title", `Shortcut: ${shortcutPrefix}+D`);
 
       function handleShortcutKeydown(event) {
         if (event.repeat) {
@@ -516,12 +822,15 @@
 
         let hasShortcutModifier = false;
         if (shortcutMode === "ctrlAlt") {
-          hasShortcutModifier = event.ctrlKey && event.altKey && !event.metaKey && !event.shiftKey;
+          hasShortcutModifier =
+            event.ctrlKey && event.altKey && !event.metaKey && !event.shiftKey;
         } else if (shortcutMode === "ctrlAltShift") {
-          hasShortcutModifier = event.ctrlKey && event.altKey && event.shiftKey && !event.metaKey;
+          hasShortcutModifier =
+            event.ctrlKey && event.altKey && event.shiftKey && !event.metaKey;
         } else {
           hasShortcutModifier =
-            ((event.metaKey && event.shiftKey) || (event.altKey && event.shiftKey)) &&
+            ((event.metaKey && event.shiftKey) ||
+              (event.altKey && event.shiftKey)) &&
             !event.ctrlKey;
         }
 
@@ -575,8 +884,17 @@
           return;
         }
 
+        if (pressedCode === "KeyV") {
+          consumeEvent();
+          clickIfVisible("validateBtn");
+          return;
+        }
+
         if (pressedCode === "KeyD") {
-          if (!comparisonData || document.getElementById("compareOptions").style.display === "none") {
+          if (
+            !comparisonData ||
+            document.getElementById("compareOptions").style.display === "none"
+          ) {
             return;
           }
 
@@ -590,13 +908,13 @@
       globalThis.addEventListener("keydown", handleShortcutKeydown, true);
 
       function parseAdTag() {
-          const input = document.getElementById("adTagInput").value.trim();
-          if (!input || !isValidURL(input)) {
-              alert("Please enter a valid Request URL.");
-              return;
-          }
-          parsedData = parseQueryParams(input);
-          displayTable(parsedData);
+        const input = document.getElementById("adTagInput").value.trim();
+        if (!input || !isValidURL(input)) {
+          alert("Please enter a valid Request URL.");
+          return;
+        }
+        parsedData = parseQueryParams(input);
+        displayTable(parsedData);
       }
 
       function handleCompareClick() {
@@ -604,32 +922,39 @@
         const compareBtn = document.getElementById("compareBtn");
         const parseBtn = document.getElementById("parseBtn");
         const firstLabel = document.querySelector('label[for="adTagInput"]');
-        const secondLabel = document.querySelector('label[for="adTagInputCompare"]');
+        const secondLabel = document.querySelector(
+          'label[for="adTagInputCompare"]',
+        );
 
         if (compareBox.style.display === "none") {
-            // Hide Parse URL button and show the second input field
-            compareBox.style.display = "block";
-            compareBtn.textContent = "Compare URLs";
-            parseBtn.style.display = "none";
-            secondLabel.style.display = "block";
-            firstLabel.textContent = "Enter your Request URL 1:";
+          // Hide Parse URL button and show the second input field
+          compareBox.style.display = "block";
+          compareBtn.textContent = "Compare URLs";
+          parseBtn.style.display = "none";
+          secondLabel.style.display = "block";
+          firstLabel.textContent = "Enter your Request URL 1:";
           compareBox.focus();
-          compareBox.setSelectionRange(compareBox.value.length, compareBox.value.length);
+          compareBox.setSelectionRange(
+            compareBox.value.length,
+            compareBox.value.length,
+          );
         } else {
-            // Perform the comparison and display the results
-            const input1 = document.getElementById("adTagInput").value.trim();
-            const input2 = document.getElementById("adTagInputCompare").value.trim();
+          // Perform the comparison and display the results
+          const input1 = document.getElementById("adTagInput").value.trim();
+          const input2 = document
+            .getElementById("adTagInputCompare")
+            .value.trim();
 
-            if (!isValidURL(input1) || !isValidURL(input2)) {
-                alert("Both fields must contain valid URLs to compare.");
-                return;
-            }
-
-            const data1 = parseQueryParams(input1);
-            const data2 = parseQueryParams(input2);
-            parsedData = { comparison: [data1, data2] };
-            displayTable(data1, data2);
+          if (!isValidURL(input1) || !isValidURL(input2)) {
+            alert("Both fields must contain valid URLs to compare.");
+            return;
           }
+
+          const data1 = parseQueryParams(input1);
+          const data2 = parseQueryParams(input2);
+          parsedData = { comparison: [data1, data2] };
+          displayTable(data1, data2);
+        }
       }
 
       function clearFields() {
@@ -638,15 +963,26 @@
         document.getElementById("adTagInputCompare").style.display = "none";
         document.getElementById("compareOptions").style.display = "none";
         document.getElementById("showOnlyDifferencesToggle").checked = false;
-        document.getElementById("compareBtn").textContent ="Add to Compare URL"; // Reset button text
+        document.getElementById("compareBtn").textContent =
+          "Add to Compare URL"; // Reset button text
         document.getElementById("parseBtn").style.display = "inline-block"; // Show Parse URL button
         document.querySelector("#adTagTable tbody").innerHTML = "";
         document.querySelector("#adTagTable thead").innerHTML = "";
         document.getElementById("parsedDataContainer").style.display = "none";
         document.getElementById("copyParsedDataBtn").style.display = "none";
+        document.getElementById("validateBtn").style.display = "none";
         document.getElementById("notification").style.display = "none";
-        document.querySelector('label[for="adTagInputCompare"]').style.display = "none";
-        document.querySelector('label[for="adTagInput"]').textContent = "Enter your Request URL:";
+        document.querySelector('label[for="adTagInputCompare"]').style.display =
+          "none";
+        document.querySelector('label[for="adTagInput"]').textContent =
+          "Enter your Request URL:";
+        document.getElementById("brandSelector").style.display = "none";
+        document.getElementById("validationResults").style.display = "none";
+        document.getElementById("validationResults").innerHTML = "";
+        document.getElementById("copyValidationBtn").style.display = "none";
+        currentValidationBrand = null;
+        lastValidationResults = null;
+        lastCompareValidationResults = null;
         comparisonData = null;
       }
 
@@ -658,11 +994,11 @@
         window.getSelection().addRange(range);
 
         try {
-            document.execCommand("copy");
-            window.getSelection().removeAllRanges();
-            showNotification();
+          document.execCommand("copy");
+          window.getSelection().removeAllRanges();
+          showNotification();
         } catch {
-            alert("Failed to copy the result.");
+          alert("Failed to copy the result.");
         }
       }
 
@@ -670,8 +1006,296 @@
         const notification = document.getElementById("notification");
         notification.style.display = "block";
         setTimeout(() => {
-            notification.style.display = "none";
+          notification.style.display = "none";
         }, 2000);
+      }
+
+      // --- Validation Logic ---
+
+      let currentValidationBrand = null;
+      let lastValidationResults = null;
+      let lastCompareValidationResults = null;
+
+      function handleValidateClick() {
+        if (comparisonData) {
+          // Compare mode: validate both URLs
+          validateCompareMode(comparisonData[0], comparisonData[1]);
+        } else if (parsedData && parsedData.params) {
+          // Single URL mode
+          validateSingleUrl(parsedData);
+        }
+      }
+
+      function validateSingleUrl(data) {
+        const detection = GAMValidator.detectBrand(data);
+        showBrandSelector(detection, data);
+      }
+
+      function validateCompareMode(data1, data2) {
+        const detection1 = GAMValidator.detectBrand(data1);
+        const detection2 = GAMValidator.detectBrand(data2);
+        showBrandSelectorCompare(detection1, detection2, data1, data2);
+      }
+
+      function showBrandSelector(detection, data) {
+        const selector = document.getElementById("brandSelector");
+        const select = document.getElementById("brandSelect");
+        const detected = document.getElementById("brandDetected");
+        const overrideBtn = document.getElementById("brandOverrideBtn");
+
+        selector.style.display = "block";
+
+        // Populate dropdown with all brands
+        select.innerHTML = '<option value="">-- Select Brand --</option>';
+        for (const brand of Object.keys(BRAND_CONFIGS).sort()) {
+          const option = document.createElement("option");
+          option.value = brand;
+          option.textContent = brand;
+          select.appendChild(option);
+        }
+
+        if (detection) {
+          select.value = detection.brand;
+          currentValidationBrand = detection.brand;
+          detected.style.display = "inline-block";
+          detected.style.backgroundColor = "";
+          detected.style.color = "";
+
+          if (detection.candidates && detection.candidates.length > 1) {
+            detected.textContent = `Auto-detected: ${detection.brand} (from ${detection.candidates.length} matches: ${detection.candidates.join(", ")})`;
+          } else {
+            detected.textContent = `Auto-detected: ${detection.brand}`;
+          }
+
+          // Show override button so user can change if wrong
+          overrideBtn.style.display = "inline-block";
+
+          // Run validation immediately
+          runValidation(data);
+        } else {
+          detected.textContent =
+            "Could not auto-detect brand. Please select manually.";
+          detected.style.display = "inline-block";
+          detected.style.backgroundColor = "#ffc107";
+          detected.style.color = "#000";
+          overrideBtn.style.display = "none";
+        }
+      }
+
+      function enableManualBrandSelect() {
+        const select = document.getElementById("brandSelect");
+        const detected = document.getElementById("brandDetected");
+        const overrideBtn = document.getElementById("brandOverrideBtn");
+        detected.textContent = "Manual selection — choose brand from dropdown:";
+        detected.style.backgroundColor = "#ffc107";
+        detected.style.color = "#000";
+        overrideBtn.style.display = "none";
+        select.focus();
+      }
+
+      function showBrandSelectorCompare(detection1, detection2, data1, data2) {
+        const selector = document.getElementById("brandSelector");
+        const select = document.getElementById("brandSelect");
+        const detected = document.getElementById("brandDetected");
+        const overrideBtn = document.getElementById("brandOverrideBtn");
+
+        selector.style.display = "block";
+
+        // Populate dropdown
+        select.innerHTML = '<option value="">-- Select Brand --</option>';
+        for (const brand of Object.keys(BRAND_CONFIGS).sort()) {
+          const option = document.createElement("option");
+          option.value = brand;
+          option.textContent = brand;
+          select.appendChild(option);
+        }
+
+        // Try to detect from first URL
+        const detection = detection1 || detection2;
+        if (detection) {
+          select.value = detection.brand;
+          currentValidationBrand = detection.brand;
+          detected.textContent = `Auto-detected: ${detection.brand}`;
+          detected.style.display = "inline-block";
+          detected.style.backgroundColor = "";
+          detected.style.color = "";
+          overrideBtn.style.display = "inline-block";
+          runCompareValidation(data1, data2);
+        } else {
+          detected.textContent = "Could not auto-detect. Please select brand.";
+          detected.style.display = "inline-block";
+          detected.style.backgroundColor = "#ffc107";
+          detected.style.color = "#000";
+          overrideBtn.style.display = "none";
+        }
+      }
+
+      function onBrandSelected() {
+        const select = document.getElementById("brandSelect");
+        currentValidationBrand = select.value;
+
+        if (!currentValidationBrand) return;
+
+        if (comparisonData) {
+          runCompareValidation(comparisonData[0], comparisonData[1]);
+        } else if (parsedData && parsedData.params) {
+          runValidation(parsedData);
+        }
+      }
+
+      function runValidation(data) {
+        if (!currentValidationBrand) return;
+        const results = GAMValidator.validate(data, currentValidationBrand);
+        displayValidationResults(results);
+      }
+
+      function runCompareValidation(data1, data2) {
+        if (!currentValidationBrand) return;
+        const results1 = GAMValidator.validate(data1, currentValidationBrand);
+        const results2 = GAMValidator.validate(data2, currentValidationBrand);
+        displayCompareValidationResults(results1, results2);
+      }
+
+      function displayValidationResults(results) {
+        const container = document.getElementById("validationResults");
+        container.style.display = "block";
+        document.getElementById("copyValidationBtn").style.display =
+          "inline-block";
+        lastValidationResults = results;
+        lastCompareValidationResults = null;
+
+        const counts = { pass: 0, fail: 0, warn: 0, info: 0, error: 0 };
+        results.forEach((r) => counts[r.status]++);
+
+        let html = `<h3>Validation Results — ${currentValidationBrand}</h3>`;
+        html += `<div class="validation-summary">`;
+        if (counts.pass)
+          html += `<span class="summary-pass">\u2713 ${counts.pass} passed</span>`;
+        if (counts.fail)
+          html += `<span class="summary-fail">\u2717 ${counts.fail} failed</span>`;
+        if (counts.warn)
+          html += `<span class="summary-warn">\u26A0 ${counts.warn} warnings</span>`;
+        if (counts.info)
+          html += `<span class="summary-info">\u2139 ${counts.info} info</span>`;
+        html += `</div>`;
+
+        for (const result of results) {
+          html += renderValidationItem(result);
+        }
+
+        container.innerHTML = html;
+      }
+
+      function displayCompareValidationResults(results1, results2) {
+        const container = document.getElementById("validationResults");
+        container.style.display = "block";
+        document.getElementById("copyValidationBtn").style.display =
+          "inline-block";
+        lastValidationResults = null;
+        lastCompareValidationResults = [results1, results2];
+
+        const counts1 = { pass: 0, fail: 0, warn: 0, info: 0, error: 0 };
+        results1.forEach((r) => counts1[r.status]++);
+        const counts2 = { pass: 0, fail: 0, warn: 0, info: 0, error: 0 };
+        results2.forEach((r) => counts2[r.status]++);
+
+        let html = `<h3>Validation Results — ${currentValidationBrand}</h3>`;
+        html += `<div class="compare-validation">`;
+
+        // URL 1 results
+        html += `<div>`;
+        html += `<h4 style="margin:8px 14px 4px">URL 1</h4>`;
+        html += `<div class="validation-summary">`;
+        if (counts1.pass)
+          html += `<span class="summary-pass">\u2713 ${counts1.pass}</span>`;
+        if (counts1.fail)
+          html += `<span class="summary-fail">\u2717 ${counts1.fail}</span>`;
+        if (counts1.warn)
+          html += `<span class="summary-warn">\u26A0 ${counts1.warn}</span>`;
+        if (counts1.info)
+          html += `<span class="summary-info">\u2139 ${counts1.info}</span>`;
+        html += `</div>`;
+        for (const result of results1) {
+          html += renderValidationItem(result);
+        }
+        html += `</div>`;
+
+        // URL 2 results
+        html += `<div>`;
+        html += `<h4 style="margin:8px 14px 4px">URL 2</h4>`;
+        html += `<div class="validation-summary">`;
+        if (counts2.pass)
+          html += `<span class="summary-pass">\u2713 ${counts2.pass}</span>`;
+        if (counts2.fail)
+          html += `<span class="summary-fail">\u2717 ${counts2.fail}</span>`;
+        if (counts2.warn)
+          html += `<span class="summary-warn">\u26A0 ${counts2.warn}</span>`;
+        if (counts2.info)
+          html += `<span class="summary-info">\u2139 ${counts2.info}</span>`;
+        html += `</div>`;
+        for (const result of results2) {
+          html += renderValidationItem(result);
+        }
+        html += `</div>`;
+
+        html += `</div>`;
+        container.innerHTML = html;
+      }
+
+      function renderValidationItem(result) {
+        const icons = {
+          pass: "\u2713",
+          fail: "\u2717",
+          warn: "!",
+          info: "i",
+          error: "?",
+        };
+        return `<div class="validation-item">
+          <div class="validation-status ${result.status}">${icons[result.status] || "?"}</div>
+          <div class="validation-detail">
+            <div class="validation-rule">${result.rule}</div>
+            <div class="validation-message">${result.message}</div>
+          </div>
+        </div>`;
+      }
+
+      function copyValidationResult() {
+        let text = `Validation Results — ${currentValidationBrand}\n`;
+        text += "=".repeat(40) + "\n\n";
+
+        function formatResults(results, label) {
+          let out = label ? `${label}\n${"-".repeat(30)}\n` : "";
+          for (const r of results) {
+            const icon =
+              { pass: "✓", fail: "✗", warn: "⚠", info: "ℹ", error: "?" }[
+                r.status
+              ] || "?";
+            out += `${icon} [${r.status.toUpperCase()}] ${r.rule}: ${r.message}\n`;
+          }
+          return out + "\n";
+        }
+
+        if (lastCompareValidationResults) {
+          text += formatResults(lastCompareValidationResults[0], "URL 1");
+          text += formatResults(lastCompareValidationResults[1], "URL 2");
+        } else if (lastValidationResults) {
+          text += formatResults(lastValidationResults, "");
+        }
+
+        navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            const btn = document.getElementById("copyValidationBtn");
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = "Copy Validation Result";
+              btn.classList.remove("copied");
+            }, 2000);
+          })
+          .catch(() => {
+            alert("Failed to copy validation result.");
+          });
       }
     </script>
   </body>
